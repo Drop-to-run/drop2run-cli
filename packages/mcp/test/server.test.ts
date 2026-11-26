@@ -1139,6 +1139,34 @@ describe("a tool whose call the API failed", () => {
 		expect(text).toContain("Only an owner of this account can delete a site");
 		expect(text).not.toContain("Report it");
 	});
+
+	// The same answer for a limited member reaching past their folders: right, and not ours to fix.
+	it("passes on a limited member's refusal without a report link", async () => {
+		process.env.DROP2RUN_TOKEN = "d2r_test";
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () =>
+				Response.json(
+					{
+						type: "limited_member",
+						title: "Limited member",
+						status: 403,
+						detail:
+							"A limited member cannot publish a site at the top level. They work only in the folders an owner gave them.",
+						traceId: "00-c1fcb19d5c751bc149fca3350663284f-3d717d74ded80cf0-00",
+					},
+					{ status: 403 },
+				),
+			),
+		);
+
+		const result = await (await connect()).callTool({ name: "list_sites", arguments: {} });
+		const text = JSON.stringify(result.content);
+
+		expect(result.isError).toBe(true);
+		expect(text).toContain("A limited member cannot publish a site at the top level");
+		expect(text).not.toContain("Report it");
+	});
 });
 
 describe("update_site's upstream", () => {

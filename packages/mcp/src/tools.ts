@@ -736,7 +736,8 @@ export const FOLDER_INPUT = z
 		"Folder to file the new site in, when the person asked for one: its path of names such as " +
 			"Clients/Acme, or its id from list_folders. Only for a new site — do not pass it together " +
 			"with `site`; moving an existing site is update_site's `folder`. It never creates a folder: a " +
-			"folder that does not exist is refused with the list of those that do, and nothing is published.",
+			"folder that does not exist is refused with the list of those that do, and nothing is published. " +
+			"A limited member must name one of their folders: the top level is not theirs.",
 	);
 
 /** What a tool hands back to the client. */
@@ -939,6 +940,8 @@ export function instructionsFor(surface: Surface): string {
 		"A new site goes at the top level of the dashboard unless `folder` files it somewhere. Pass",
 		"it when the person named a folder, as its path (Clients/Acme) or its id; list_folders shows",
 		"what exists. Like `subdomain`, it only describes a new site, so never pass it with `site`.",
+		"A limited member of the account works only in the folders an owner gave them, so for them",
+		"`folder` is required: a new site at the top level is refused with `limited_member`.",
 		"",
 		...(local
 			? [
@@ -1258,7 +1261,8 @@ export function registerSiteTools(server: McpServer, context: ToolContext): void
 			description:
 				"Lists the sites on this account, newest first, so a publish can go to one of them. " +
 				"Returns up to 100 with the account's total; there are no pages to fetch beyond that. " +
-				"Use get_site for one site's settings and versions.",
+				"Use get_site for one site's settings and versions. For a limited member — somebody an " +
+				"owner gave some folders of the account — it lists only the sites in those folders.",
 			inputSchema: {},
 			outputSchema: {
 				sites: z
@@ -1297,7 +1301,8 @@ export function registerSiteTools(server: McpServer, context: ToolContext): void
 			...titled("List folders", READS_ONLY),
 			description:
 				"Lists the folders on this account, each with the path a publish's `folder` accepts. " +
-				"Folders are made and rearranged in the dashboard; no tool here creates one.",
+				"Folders are made and rearranged in the dashboard; no tool here creates one. For a limited " +
+				"member it lists only the folders they were given and the ones inside them.",
 			inputSchema: {},
 			outputSchema: {
 				folders: z.array(FOLDER_OUTPUT).describe("Every folder on this account, ordered by path."),

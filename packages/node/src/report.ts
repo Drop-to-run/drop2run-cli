@@ -53,8 +53,11 @@ export function failureContext(error: unknown): FailureContext {
  * `owner_only` is a member being told, correctly, that an owner has to do this. The API logs it with a
  * trace id like every response, so before this a member who ran `delete_site` got the right answer and
  * then a link inviting them to report it as our bug.
+ *
+ * `limited_member` is the same answer for a limited member (FOLDER-ACCESS-BRIEF): they work only in the
+ * folders an owner gave them, and the top level of the account is not one of them.
  */
-const ANSWERS_NOT_FAULTS: ReadonlySet<string> = new Set(["owner_only"]);
+const ANSWERS_NOT_FAULTS: ReadonlySet<string> = new Set(["owner_only", "limited_member"]);
 
 /**
  * The address of the report page, filled in for one failure.
